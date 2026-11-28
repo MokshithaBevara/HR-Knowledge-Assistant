@@ -4,21 +4,34 @@ from src.vector_store import add_documents
 
 
 def ingest_handbook():
-    print("Loading HR handbook...")
 
-    text = load_document()
+    try:
+        print("Loading HR handbook...")
 
-    print("Splitting handbook into chunks...")
+        text = load_document()
 
-    chunks = split_text(text)
+        print("Splitting handbook into chunks...")
 
-    print(f"Created {len(chunks)} chunks.")
+        chunks = split_text(text)
 
-    print("Generating embeddings and storing documents...")
+        if not chunks:
+            raise ValueError("No document chunks were generated.")
 
-    add_documents(chunks)
+        print(f"Created {len(chunks)} chunks.")
 
-    print("HR handbook successfully indexed!")
+        print("Generating embeddings and storing documents...")
+
+        collection = add_documents(chunks)
+
+        if collection.count() == 0:
+            raise RuntimeError("No documents were stored in ChromaDB.")
+
+        print("HR handbook successfully indexed!")
+        print(f"Total indexed chunks: {collection.count()}")
+
+    except Exception as error:
+        print(f"\nIngestion failed: {error}")
+        raise
 
 
 if __name__ == "__main__":

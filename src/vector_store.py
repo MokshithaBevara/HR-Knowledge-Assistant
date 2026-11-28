@@ -3,37 +3,57 @@ from src.embeddings import generate_embedding
 
 
 def get_vector_store():
-    client = chromadb.PersistentClient(path="./chroma_db")
 
-    collection = client.get_or_create_collection(
-        name="hr_documents"
-    )
+    try:
+        client = chromadb.PersistentClient(path="./chroma_db")
 
-    return collection
+        collection = client.get_or_create_collection(
+            name="hr_documents"
+        )
+
+        return collection
+
+    except Exception as error:
+        raise RuntimeError(
+            "Unable to connect to the ChromaDB vector store."
+        ) from error
 
 
 def add_documents(chunks):
+
+    if not chunks:
+        raise ValueError("No documents provided for indexing.")
+
     collection = get_vector_store()
 
-    # Remove previously indexed documents
-    existing = collection.get()
+    try:
+        # Generate all embeddings before modifying the database
+        embeddings = []
 
-    if existing["ids"]:
-        collection.delete(ids=existing["ids"])
+        for chunk in chunks:
+            embedding = generate_embedding(chunk["content"])
+            embeddings.append(embedding)
 
-    # Store text, embeddings, and section metadata
-    for i, chunk in enumerate(chunks):
+        # Remove previously indexed documents
+        existing = collection.get()
 
-        content = chunk["content"]
-        section = chunk["section"]
+        if existing["ids"]:
+            collection.delete(ids=existing["ids"])
 
-        embedding = generate_embedding(content)
-
+        # Store documents, embeddings, and metadata
         collection.add(
-            ids=[f"chunk_{i}"],
-            documents=[content],
-            embeddings=[embedding],
-            metadatas=[{"section": section}]
+            ids=[f"chunk_{i}" for i in range(len(chunks))],
+            documents=[chunk["content"] for chunk in chunks],
+            embeddings=embeddings,
+            metadatas=[
+                {"section": chunk["section"]}
+                for chunk in chunks
+            ]
         )
 
-    return collection
+        return collection
+
+    except Exception as error:
+        raise RuntimeError(
+            "Failed to store documents in ChromaDB."
+        ) from error

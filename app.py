@@ -3,6 +3,7 @@ from groq import Groq
 
 from src.rag_pipeline import generate_answer
 
+
 # Page configuration
 st.set_page_config(
     page_title="HR Knowledge Assistant",
@@ -10,10 +11,27 @@ st.set_page_config(
     layout="centered"
 )
 
-# Initialize Groq
-client = Groq(
-    api_key=st.secrets["GROQ_API_KEY"]
-)
+
+# Initialize chat history
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+
+
+# Initialize Groq client safely
+api_key = st.secrets.get("GROQ_API_KEY")
+
+if not api_key:
+    st.error("Groq API key is missing. Please configure it in Streamlit secrets.")
+    st.stop()
+
+try:
+    client = Groq(api_key=api_key)
+
+except Exception as error:
+    print(f"Groq initialization error: {error}")
+    st.error("Unable to initialize the Groq client. Please check your API configuration.")
+    st.stop()
+
 
 # App heading
 st.title("📚 HR Knowledge Assistant")
@@ -22,18 +40,21 @@ st.write(
     "Your AI-powered assistant for answering "
     "employee questions using the HR handbook."
 )
+
+
+# Clear conversation
 if st.button("Clear Conversation"):
     st.session_state.messages = []
     st.rerun()
 
-# Initialize chat history
-if "messages" not in st.session_state:
-    st.session_state.messages = []
 
 # Display previous messages
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
+
+
+# Suggested questions
 st.write("### Try asking:")
 
 suggestions = [
@@ -47,14 +68,17 @@ for suggestion in suggestions:
     if st.button(suggestion):
         st.session_state.selected_question = suggestion
 
+
 # User input
 question = st.chat_input("Ask a question about HR policies...")
 
 if "selected_question" in st.session_state:
     question = st.session_state.pop("selected_question")
 
+
+# Generate response
 if question:
-    # Display user question
+
     st.session_state.messages.append(
         {"role": "user", "content": question}
     )
@@ -62,17 +86,28 @@ if question:
     with st.chat_message("user"):
         st.markdown(question)
 
-    # Generate assistant response
     with st.chat_message("assistant"):
+
         with st.spinner("Searching the HR handbook..."):
-            answer = generate_answer(
-                                    question,
-                                    client,
-                                    st.session_state.messages[:-1]
-                                    )
 
-        st.markdown(answer)
+            try:
+                answer = generate_answer(
+                    question,
+                    client,
+                    st.session_state.messages[:-1]
+                )
 
-    st.session_state.messages.append(
-        {"role": "assistant", "content": answer}
-    )
+                st.markdown(answer)
+
+                st.session_state.messages.append(
+                    {"role": "assistant", "content": answer}
+                )
+
+            except Exception as error:
+                print(f"Application error: {error}")
+
+                st.error(
+                    "Something went wrong while processing your question. "
+                    "Please check your internet connection, Groq API, "
+                    "and Ollama service, then try again."
+                )
