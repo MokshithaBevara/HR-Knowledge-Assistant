@@ -35,7 +35,8 @@ def generate_answer(question, client, chat_history=None):
     )
 
     standalone_question = rewritten.choices[0].message.content.strip()
-
+    print("Original question:", question)
+    print("Rewritten question:", standalone_question)
     # Step 3: Retrieve documents using rewritten question
     documents = retrieve_documents(standalone_question)
 
@@ -85,10 +86,13 @@ def generate_answer(question, client, chat_history=None):
 
     answer = response.choices[0].message.content
 
+    # Check whether the answer was not found
+    if "I couldn't find that information in the HR handbook." in answer:
+         return "I couldn't find that information in the HR handbook."
+
     # Collect source section names
     sources = list(dict.fromkeys(
-        doc["section"] for doc in documents
-    ))
+         doc["section"] for doc in documents))
 
     source_text = "\n\n**Sources:** " + ", ".join(sources)
 

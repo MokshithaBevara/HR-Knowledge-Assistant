@@ -33,11 +33,4 @@ def retrieve_documents(question):
                 "distance": distance
             })
 
-    if not retrieved_results and documents:
-        retrieved_results.append({
-            "content": documents[0],
-            "section": metadatas[0]["section"],
-            "distance": distances[0]
-        })
-
     return retrieved_results
