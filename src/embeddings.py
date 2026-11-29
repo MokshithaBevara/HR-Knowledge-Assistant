@@ -1,10 +1,26 @@
 import ollama
-from src.config import EMBEDDING_MODEL
+from functools import lru_cache
+from fastembed import TextEmbedding
+
+from src.config import (
+    EMBEDDING_PROVIDER,
+    EMBEDDING_MODEL,
+    FASTEMBED_MODEL
+)
+
+
+@lru_cache(maxsize=1)
+def get_fastembed_model():
+    return TextEmbedding(model_name=FASTEMBED_MODEL)
 
 
 def generate_embedding(text):
 
     try:
+        if EMBEDDING_PROVIDER == "fastembed":
+            model = get_fastembed_model()
+            return next(model.embed([text])).tolist()
+
         response = ollama.embed(
             model=EMBEDDING_MODEL,
             input=text
@@ -13,10 +29,6 @@ def generate_embedding(text):
         return response["embeddings"][0]
 
     except Exception as error:
-        print(f"Embedding generation error: {error}")
-
         raise RuntimeError(
-            "Unable to generate embeddings. "
-            "Please ensure Ollama is running and "
-            f"the model '{EMBEDDING_MODEL}' is installed."
+            f"Unable to generate embeddings using {EMBEDDING_PROVIDER}."
         ) from error

@@ -1,7 +1,20 @@
+import os
 import streamlit as st
 from groq import Groq
 
+
+# Read embedding provider from Streamlit secrets
+try:
+    os.environ["EMBEDDING_PROVIDER"] = st.secrets.get(
+        "EMBEDDING_PROVIDER", "ollama"
+    )
+except Exception:
+    os.environ.setdefault("EMBEDDING_PROVIDER", "ollama")
+
+
 from src.rag_pipeline import generate_answer
+from src.vector_store import get_vector_store
+from src.ingest import ingest_handbook
 
 
 # Page configuration
@@ -12,12 +25,38 @@ st.set_page_config(
 )
 
 
+# Initialize and index the handbook only when needed
+@st.cache_resource
+def initialize_knowledge_base():
+
+    collection = get_vector_store()
+
+    if collection.count() == 0:
+        ingest_handbook()
+        collection = get_vector_store()
+
+    return collection
+
+
+try:
+    with st.spinner("Preparing HR knowledge base..."):
+        initialize_knowledge_base()
+
+except Exception as error:
+    print(f"Knowledge base initialization error: {error}")
+    st.error(
+        "Unable to initialize the HR knowledge base. "
+        "Please check the application configuration."
+    )
+    st.stop()
+
+
 # Initialize chat history
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
 
-# Initialize Groq client safely
+# Initialize Groq client
 api_key = st.secrets.get("GROQ_API_KEY")
 
 if not api_key:
@@ -29,7 +68,7 @@ try:
 
 except Exception as error:
     print(f"Groq initialization error: {error}")
-    st.error("Unable to initialize the Groq client. Please check your API configuration.")
+    st.error("Unable to initialize the Groq client.")
     st.stop()
 
 
@@ -108,6 +147,5 @@ if question:
 
                 st.error(
                     "Something went wrong while processing your question. "
-                    "Please check your internet connection, Groq API, "
-                    "and Ollama service, then try again."
+                    "Please check the application configuration and try again."
                 )

@@ -1,6 +1,6 @@
 from src.vector_store import get_vector_store
 from src.embeddings import generate_embedding
-from src.config import TOP_K, DISTANCE_THRESHOLD
+from src.config import TOP_K, DISTANCE_THRESHOLD, EMBEDDING_PROVIDER
 
 
 def retrieve_documents(question):
@@ -33,7 +33,10 @@ def retrieve_documents(question):
             documents, metadatas, distances
         ):
 
-            if distance <= DISTANCE_THRESHOLD:
+            if (
+                EMBEDDING_PROVIDER == "fastembed"
+                or distance <= DISTANCE_THRESHOLD
+            ):
                 retrieved_results.append({
                     "content": document,
                     "section": metadata["section"],

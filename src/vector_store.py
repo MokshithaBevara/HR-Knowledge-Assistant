@@ -1,11 +1,19 @@
 import chromadb
+
 from src.embeddings import generate_embedding
+from src.config import EMBEDDING_PROVIDER
 
 
 def get_vector_store():
 
     try:
-        client = chromadb.PersistentClient(path="./chroma_db")
+        db_path = (
+            "./chroma_db_cloud"
+            if EMBEDDING_PROVIDER == "fastembed"
+            else "./chroma_db"
+        )
+
+        client = chromadb.PersistentClient(path=db_path)
 
         collection = client.get_or_create_collection(
             name="hr_documents"
