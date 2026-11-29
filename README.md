@@ -2,6 +2,12 @@
 
 An AI-powered HR knowledge assistant built using **Retrieval-Augmented Generation (RAG)**. It allows employees to ask questions about company policies in natural language and receive context-aware answers grounded in HR handbook documents.
 
+## 🌐 Live Demo
+
+Try the deployed application here:
+
+[HR Knowledge Assistant – Live Demo](https://hr-knowledge-assistant-z28edsurqjanpnppwjynqy.streamlit.app/)
+
 ## 📌 Overview
 
 Finding specific information in lengthy HR handbooks can be time-consuming.
