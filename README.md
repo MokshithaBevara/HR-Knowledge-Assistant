@@ -1,25 +1,25 @@
 # 📚 HR Knowledge Assistant
 
-An AI-powered HR knowledge assistant built using Retrieval-Augmented Generation (RAG). It enables employees to ask questions about company policies in natural language and receive context-aware answers grounded in HR handbook documents.
+An AI-powered HR knowledge assistant built using **Retrieval-Augmented Generation (RAG)**. It allows employees to ask questions about company policies in natural language and receive context-aware answers grounded in HR handbook documents.
 
-## 📌 Project Overview
+## 📌 Overview
 
 Finding specific information in lengthy HR handbooks can be time-consuming.
 
-The HR Knowledge Assistant addresses this problem by combining semantic search, vector databases, and Large Language Models (LLMs) to retrieve relevant handbook information and generate answers based on the retrieved context.
+The HR Knowledge Assistant simplifies this process by combining semantic search, vector databases, and Large Language Models (LLMs) to retrieve relevant handbook information and generate accurate, context-aware responses.
 
-The application also supports conversational follow-up questions and displays the relevant HR handbook sections used to generate responses.
+It also supports conversational follow-up questions and displays the relevant handbook sections used to generate answers.
 
 ## ✨ Features
 
 - **HR Policy Question Answering:** Ask questions about company policies using natural language.
-- **Retrieval-Augmented Generation:** Generates answers grounded in retrieved handbook content.
-- **Semantic Search:** Retrieves relevant information based on query meaning.
-- **Local Text Embeddings:** Generates embeddings using Ollama and the `nomic-embed-text` model.
+- **Retrieval-Augmented Generation:** Generates responses grounded in retrieved handbook content.
+- **Semantic Search:** Finds relevant information based on the meaning of user queries.
+- **Local Embeddings:** Generates text embeddings using Ollama and `nomic-embed-text`.
 - **Vector Database:** Stores and retrieves document embeddings using ChromaDB.
-- **Conversational Follow-ups:** Understands contextual questions using conversation history.
-- **Source References:** Displays relevant HR handbook section names.
-- **Relevance Filtering:** Filters retrieved chunks using similarity distance.
+- **Conversational Follow-ups:** Uses conversation history to understand contextual questions.
+- **Source Attribution:** Displays relevant HR handbook sections supporting generated answers.
+- **Relevance Filtering:** Filters retrieved documents using a similarity distance threshold.
 - **Interactive Chat Interface:** Provides a conversational interface using Streamlit.
 
 ## 📸 Application Screenshot
@@ -31,28 +31,28 @@ The application also supports conversational follow-up questions and displays th
 | Technology | Purpose |
 |---|---|
 | Python | Application development |
-| Streamlit | Interactive user interface |
+| Streamlit | Interactive chat interface |
 | Ollama | Local embedding generation |
 | nomic-embed-text | Text embedding model |
 | ChromaDB | Vector storage and semantic retrieval |
-| Groq API | LLM-powered response generation |
+| Groq API | LLM-powered question rewriting and response generation |
 | Git & GitHub | Version control |
 
-## ⚙️ How It Works
+## 🏗️ Architecture and Workflow
 
 The application follows a Retrieval-Augmented Generation workflow.
 
 1. **Document Loading:** Loads the HR handbook from the data directory.
-2. **Text Splitting:** Divides the handbook into smaller chunks while preserving section headings.
-3. **Embedding Generation:** Uses Ollama's `nomic-embed-text` model to convert text chunks into numerical embeddings.
-4. **Vector Storage:** Stores document chunks, embeddings, and section metadata in ChromaDB.
-5. **Query Processing:** Converts user questions into embeddings and searches for semantically relevant chunks.
-6. **Context Preparation:** Passes retrieved handbook content to the language model.
-7. **Response Generation:** Uses the Groq API to generate answers based on the retrieved context.
-8. **Conversational Retrieval:** Rewrites follow-up questions into standalone questions using conversation history.
-9. **Source References:** Displays the handbook sections associated with retrieved information.
+2. **Text Splitting:** Divides the handbook into smaller chunks while preserving heading hierarchy and section context.
+3. **Embedding Generation:** Converts document chunks into numerical embeddings using Ollama.
+4. **Vector Storage:** Stores document chunks, embeddings, and metadata in ChromaDB.
+5. **Question Processing:** Converts user questions into embeddings for semantic retrieval.
+6. **Context Retrieval:** Retrieves relevant handbook sections using similarity search and relevance filtering.
+7. **Follow-up Question Handling:** Rewrites contextual questions into standalone questions using conversation history.
+8. **Response Generation:** Uses the Groq API to generate answers grounded in the retrieved handbook content.
+9. **Source Attribution:** Identifies and displays the relevant handbook sections supporting the response.
 
-## 🏗️ Project Structure
+## 📂 Project Structure
 
 ```text
 HR-Knowledge-Assistant/
@@ -88,21 +88,19 @@ HR-Knowledge-Assistant/
 - Ollama
 - Groq API key
 
-### Installation
-
-**1. Clone the repository**
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/MokshithaBevara/HR-Knowledge-Assistant.git
 ```
 
-**2. Navigate to the project directory**
+### 2. Navigate to the project directory
 
 ```bash
 cd HR-Knowledge-Assistant
 ```
 
-**3. Create and activate a virtual environment**
+### 3. Create and activate a virtual environment
 
 ```bash
 python -m venv .venv
@@ -114,13 +112,13 @@ Windows:
 .venv\Scripts\activate
 ```
 
-**4. Install dependencies**
+### 4. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-**5. Set up Ollama**
+### 5. Set up Ollama
 
 Install Ollama and download the embedding model:
 
@@ -128,19 +126,19 @@ Install Ollama and download the embedding model:
 ollama pull nomic-embed-text
 ```
 
-Make sure the Ollama service is running before starting the application.
+Ensure the Ollama service is running before starting the application.
 
-**6. Configure the Groq API key**
+### 6. Configure the Groq API key
 
-Create a `.streamlit/secrets.toml` file and add:
+Create a `.streamlit/secrets.toml` file in the project directory:
 
 ```toml
 GROQ_API_KEY = "your_groq_api_key"
 ```
 
-Never upload this file or expose your API key publicly.
+Never commit this file or expose your API key publicly.
 
-**7. Index the HR handbook**
+### 7. Index the HR handbook
 
 Run:
 
@@ -148,9 +146,9 @@ Run:
 python -m src.ingest
 ```
 
-This processes the handbook, generates embeddings, and stores the indexed documents in ChromaDB.
+This loads the handbook, splits it into chunks, generates embeddings, and stores the indexed documents in ChromaDB.
 
-**8. Run the application**
+### 8. Run the application
 
 ```bash
 streamlit run app.py
@@ -160,27 +158,22 @@ Open the local URL displayed in your terminal.
 
 ## 🧪 Testing
 
-The project includes separate scripts for testing important components:
+The project includes scripts for testing individual components:
 
-- `test_embeddings.py` – Tests local embedding generation.
-- `test_ollama.py` – Checks Ollama integration.
-- `test_retrieval.py` – Tests semantic document retrieval.
-- `test_rag.py` – Tests the RAG answer-generation pipeline.
+| Test File | Purpose |
+|---|---|
+| `test_embeddings.py` | Tests local embedding generation |
+| `test_ollama.py` | Checks Ollama integration |
+| `test_retrieval.py` | Tests semantic document retrieval |
+| `test_rag.py` | Tests the RAG answer-generation pipeline |
 
-## 🔮 Future Improvements
+## 🔮 Future Scope
 
 - Support for PDF and additional document formats.
 - Improved retrieval accuracy and contextual relevance.
-- More advanced document management.
-- Enhanced source-level citations.
+- Support for multiple HR documents.
 - Deployment for wider accessibility.
 
 ## 🎯 Project Objective
 
-This project demonstrates the practical implementation of Retrieval-Augmented Generation by integrating local embedding models, semantic search, vector databases, and LLM-powered response generation into an interactive document question-answering application.
-
-## Community
-
-Built as part of my AI development journey.
-
-GrowthX Off Campus Code: B4AFFT
+This project demonstrates the practical implementation of Retrieval-Augmented Generation by integrating local embedding models, semantic search, vector databases, conversational question handling, and LLM-powered response generation into an interactive document question-answering application.
